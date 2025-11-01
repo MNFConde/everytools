@@ -38,3 +38,61 @@ EVERYTHING_SORT_DATE_ACCESSED_DESCENDING = 24
 EVERYTHING_SORT_DATE_RUN_ASCENDING = 25
 EVERYTHING_SORT_DATE_RUN_DESCENDING = 26
 
+class Version:
+    def __init__(
+            self, 
+            major_version: int = 1,
+            minor_version: int = 0,
+            revision:      int = 0,
+            build_number:  int = 0,
+        ):
+        self.major = major_version
+        self.minor = minor_version
+        self.revision = revision
+        self.build_number = build_number
+    
+    def __str__(self) -> str:
+        return "{}.{}.{}".format(
+            self.major,
+            self.minor,
+            self.revision,
+            self.build_number,
+        )
+    
+    def __ge__(self, other) -> bool:
+        if not isinstance(other, Version):
+            raise TypeError
+        if self.major != other.major:
+            return self.major >= other.major
+        elif self.minor != other.minor:
+            return self.minor >= other.minor
+        elif self.revision != other.revision:
+            return self.revision >= other.revision
+        return self.build_number >= other.build_number
+    
+    def __eq__(self, other) -> bool:
+        if not isinstance(other, Version):
+            raise TypeError
+        
+        if self.major != other.major:
+            return False
+        elif self.minor != other.minor:
+            return False
+        
+        return True
+    
+    def all_equal(self, other) -> bool:
+        if not isinstance(other, Version):
+            raise TypeError
+            
+        if (not self == other):
+            return False
+        
+        elif self.revision != other.revision:
+            return False
+        
+        elif self.build_number != other.build_number:
+            return False
+        
+        return True
+
