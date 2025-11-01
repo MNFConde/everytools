@@ -14,7 +14,7 @@ from ..exceptions import DLLNotFoundError, raise_for_error_code
 from .download import download_sdk_dll, get_architecture
 from .singleton_pattern import singleton
 
-from ..config import Version
+from ..config import Version, DLL_VERSION_FUNC_TYPE
 
 # 单例模式，保证只有一个DLL加载器实例
 @singleton
@@ -102,104 +102,19 @@ class DLLLoader:
     def _setup_function_types(self) -> None:
         """设置DLL函数的参数和返回类型"""
         # 设置获取结果的函数类型
-        self.everything_dll.Everything_GetResultDateCreated.argtypes = [
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_ulonglong),
-        ]
-        self.everything_dll.Everything_GetResultDateModified.argtypes = [
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_ulonglong),
-        ]
-        self.everything_dll.Everything_GetResultDateAccessed.argtypes = [
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_ulonglong),
-        ]
-        self.everything_dll.Everything_GetResultDateRun.argtypes = [
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_ulonglong),
-        ]
-        self.everything_dll.Everything_GetResultDateRecentlyChanged.argtypes = [
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_ulonglong),
-        ]
-        self.everything_dll.Everything_GetResultSize.argtypes = [
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_ulonglong),
-        ]
-
-        # 设置异步查询函数类型
-        self.everything_dll.Everything_IsQueryReply.argtypes = [
-            ctypes.c_uint,
-            ctypes.c_ulonglong,
-            ctypes.c_ulonglong,
-            ctypes.c_ulong,
-        ]
-        self.everything_dll.Everything_IsQueryReply.restype = ctypes.c_bool
-
-        # 设置返回字符串的函数类型
-        self.everything_dll.Everything_GetResultFileNameW.argtypes = [ctypes.c_int]
-        self.everything_dll.Everything_GetResultFileNameW.restype = ctypes.c_wchar_p
-
-        self.everything_dll.Everything_GetResultPathW.argtypes = [ctypes.c_int]
-        self.everything_dll.Everything_GetResultPathW.restype = ctypes.c_wchar_p
-
-        self.everything_dll.Everything_GetResultExtensionW.argtypes = [ctypes.c_int]
-        self.everything_dll.Everything_GetResultExtensionW.restype = ctypes.c_wchar_p
-
-        self.everything_dll.Everything_GetResultHighlightedFileNameW.argtypes = [
-            ctypes.c_int
-        ]
-        self.everything_dll.Everything_GetResultHighlightedFileNameW.restype = (
-            ctypes.c_wchar_p
-        )
-
-        self.everything_dll.Everything_GetResultHighlightedPathW.argtypes = [
-            ctypes.c_int
-        ]
-        self.everything_dll.Everything_GetResultHighlightedPathW.restype = (
-            ctypes.c_wchar_p
-        )
-
-        self.everything_dll.Everything_GetResultHighlightedFullPathAndFileNameW.argtypes = [
-            ctypes.c_int
-        ]
-        self.everything_dll.Everything_GetResultHighlightedFullPathAndFileNameW.restype = (
-            ctypes.c_wchar_p
-        )
-
-        self.everything_dll.Everything_GetSearchW.restype = ctypes.c_wchar_p
-
-        # 设置完整路径函数类型
-        self.everything_dll.Everything_GetResultFullPathNameW.argtypes = [ctypes.c_int]
-        self.everything_dll.Everything_GetResultFullPathNameW.restype = ctypes.c_wchar_p
-
-        # 设置文件列表文件名函数类型
-        self.everything_dll.Everything_GetResultFileListFileNameW.argtypes = [
-            ctypes.c_int
-        ]
-        self.everything_dll.Everything_GetResultFileListFileNameW.restype = (
-            ctypes.c_wchar_p
-        )
-
-        # 设置运行历史相关函数类型
-        self.everything_dll.Everything_GetRunCountFromFileNameW.argtypes = [
-            ctypes.c_wchar_p
-        ]
-        self.everything_dll.Everything_GetRunCountFromFileNameW.restype = ctypes.c_ulong
-
-        self.everything_dll.Everything_SetRunCountFromFileNameW.argtypes = [
-            ctypes.c_wchar_p,
-            ctypes.c_ulong,
-        ]
-        self.everything_dll.Everything_SetRunCountFromFileNameW.restype = ctypes.c_bool
-
-        self.everything_dll.Everything_IncRunCountFromFileNameW.argtypes = [
-            ctypes.c_wchar_p
-        ]
-        self.everything_dll.Everything_IncRunCountFromFileNameW.restype = ctypes.c_ulong
-
-        # 设置回调窗口相关函数类型
-        self.everything_dll.Everything_SetReplyWindow.argtypes = [ctypes.c_void_p]
-        self.everything_dll.Everything_SetReplyID.argtypes = [ctypes.c_ulong]
-        self.everything_dll.Everything_GetReplyWindow.restype = ctypes.c_void_p
-        self.everything_dll.Everything_GetReplyID.restype = ctypes.c_ulong
+        from ..config import args_input, args_output
+        func_config = DLL_VERSION_FUNC_TYPE.get(self.version)
+        
+        if not func_config:
+            raise ValueError("该版本尚未支持！")
+        
+        for _, func_records in func_config.items():
+            for func_name, func_args in func_records.items():
+                # for func_name, func_args in func_set.items():
+                    if not hasattr(self.everything_dll, func_name):
+                        # 这里日后加日志类可以输出
+                        continue
+                    func = getattr(self.everything_dll, func_name)
+                    
+                    func.argtypes = func_args[args_input]
+                    func.restype  = func_args[args_output]
