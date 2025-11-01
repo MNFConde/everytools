@@ -16,7 +16,7 @@ from ..constants import RequestFlag, SortType
 from ..exceptions import EverythingError, raise_for_error_code
 from .filters import Filter
 
-
+# 是最新的操作类
 class SearchBuilder:
     """Everything搜索构建器，用于构建搜索查询"""
 
@@ -89,7 +89,7 @@ class SearchBuilder:
         return self
 
     def match_whole_word(self, enable: bool = True) -> "SearchBuilder":
-        """设置是否全字匹配
+        """设置是否全字匹配：只匹配完整的单词，而不是单词的一部分
 
         Args:
             enable: 是否启用

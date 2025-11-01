@@ -3,7 +3,7 @@
 
 from ..everytools import EveryTools
 
-
+# 这个类似乎并没有被该模块自身使用，也没有作为一个工具输出
 class Everything:
     """封装EveryTools类的现代接口"""
 
