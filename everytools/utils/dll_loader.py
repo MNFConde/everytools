@@ -110,11 +110,10 @@ class DLLLoader:
         
         for _, func_records in func_config.items():
             for func_name, func_args in func_records.items():
-                # for func_name, func_args in func_set.items():
-                    if not hasattr(self.everything_dll, func_name):
-                        # 这里日后加日志类可以输出
-                        continue
-                    func = getattr(self.everything_dll, func_name)
-                    
-                    func.argtypes = func_args[args_input]
-                    func.restype  = func_args[args_output]
+                if not hasattr(self.everything_dll, func_name):
+                    # 这里日后加日志类可以输出
+                    continue
+                func = getattr(self.everything_dll, func_name)
+                
+                func.argtypes = func_args[args_input]
+                func.restype  = func_args[args_output]
