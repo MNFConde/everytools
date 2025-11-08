@@ -9,6 +9,7 @@
 import ctypes
 import datetime
 import struct
+from .utils.singleton_pattern import singleton
 
 # 排序状态映射
 EVERYTHING_SORT_NAME_ASCENDING = 1
@@ -213,3 +214,11 @@ DLL_VERSION_FUNC_TYPE = {
         }
     },
 }
+
+@singleton
+class DllVersionConfig:
+    def __init__(self):
+        self.dll_config = DLL_VERSION_FUNC_TYPE
+    
+    def get_version_config(self, dll_version: Version):
+        return self.dll_config[dll_version]
