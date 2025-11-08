@@ -133,3 +133,6 @@ dmypy.json
 
 examples/test*
 try*
+
+*todo*
+arch*

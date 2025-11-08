@@ -31,3 +31,6 @@ class EverythingApiMeta(type):
             
         '''
         return dll_func_name.split('-')[-1]
+    
+class EverythingApi(metaclass = EverythingApiMeta):
+    pass
